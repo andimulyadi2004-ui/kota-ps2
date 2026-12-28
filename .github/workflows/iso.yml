@@ -1,0 +1,15 @@
+name: build-iso
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y genisoimage libmpc3 libgmp10 libmpfr6
+      - run: curl -sSL https://github.com/ps2dev/ps2dev/releases/download/latest/ps2dev-ubuntu-latest.tar.gz | tar xz
+      - run: bash build.sh
+      - run: gh release create build-${{ github.run_number }} kota-ps2.iso --title "Kota PS2 ${{ github.run_number }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
